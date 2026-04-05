@@ -24,7 +24,7 @@
 
 
 
-            <Label Text="Список задач:" FontAttributes="Bold" Margin="0,10,0,0"/>
+            <Label Text="Tasks list:" FontAttributes="Bold" Margin="0,10,0,0"/>
 
             <CollectionView x:Name="TasksListView" SelectionMode="Single" SelectionChanged="OnTaskSelected" HeightRequest="400">
                 <CollectionView.ItemTemplate>
