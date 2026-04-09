@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Office_Task_Tracker
@@ -30,20 +31,18 @@ namespace Office_Task_Tracker
         public IReadOnlyList<TaskKeep> AllTasks => _allTasks;
 
         //we need this 'cause our program has to work with the task we saved earlier 
-        public void LoadTasksFromFile(string filepath)
+        public async void LoadTasksFromFile(string filePath)
         {
-            if (!File.Exists(filepath)) return;
+            if (!File.Exists(filePath)) return;
 
             _allTasks.Clear();
-            var lines = File.ReadAllLines(filepath);
-            foreach (var line in lines)
-            {
-                var parts = line.Split(':');
-                if (parts.Length == 3)
-                {
-                    _allTasks.Add(new TaskKeep(int.Parse(parts[0]), parts[1], bool.Parse(parts[2])));
-                }
-            }
+            
+            
+            string json = await File.ReadAllTextAsync(filePath);
+            _allTasks = JsonSerializer.Deserialize<List<TaskKeep>>(json);
+
+
+
         }
 
 
@@ -71,22 +70,21 @@ namespace Office_Task_Tracker
             return AllTasks.Select(p => p.Title).ToList();
         }
 
-        async public void SaveTasksToFile(string filePath)
+       //json
+        async public Task SaveTasksToFile(string filePath)
         {
             try
             {
-                using (StreamWriter wr = new StreamWriter(filePath, false))
-                {
-                    foreach (var item in AllTasks)
-                    {
-                        wr.WriteLine($"{item.Id}:{item.Title}:{item.Completed}");
-                    }
-
-                }
+                string json = JsonSerializer.Serialize(_allTasks);
+                await File.WriteAllTextAsync(filePath, json);
             }
-            catch (IOException ex)
+            catch (JsonException ex)
             {
                 await Shell.Current.DisplayAlert("Ошибка", $"{ex.Message}", "Okay");
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlert("Ошибка доступа", $"{ex.Message}", "Okay");
             }
 
         }

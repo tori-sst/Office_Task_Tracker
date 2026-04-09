@@ -7,7 +7,7 @@ namespace Office_Task_Tracker
 { 
     public partial class MainPage : ContentPage
     {
-        private string _filepath = Path.Combine("tasks.txt");
+        private string _filepath = Path.Combine("tasks.json");
         private TaskManager _taskManager = new TaskManager();
         public MainPage()
         {
@@ -21,11 +21,8 @@ namespace Office_Task_Tracker
             TaskTitleEntry.TextChanged += ClearResultLabel;
             TaskStatusEntry.TextChanged += ClearResultLabel;
             EmployeeNameEntry.TextChanged += ClearResultLabel;
-
         }
       
-
-        
         private void ClearResultLabel(object? sender, TextChangedEventArgs e)
         {
             ResultLabel.Text = string.Empty;
@@ -79,9 +76,9 @@ namespace Office_Task_Tracker
 
             ResultLabel.Text = $"Pending tasks count: {pendingCount}" ;
         }
-        private void OnSaveTasksButtonClicked(object? sender, EventArgs e)
+        private async void OnSaveTasksButtonClicked(object? sender, EventArgs e)
         {
-            _taskManager.SaveTasksToFile(_filepath);
+            await _taskManager.SaveTasksToFile(_filepath);
             ResultLabel.Text = "Data successfully saved to file";
         }
         
@@ -103,7 +100,7 @@ namespace Office_Task_Tracker
                 if (answer)
                 {
                     _taskManager.ToggleTaskStatus(selectedTask.Id);
-                    _taskManager.SaveTasksToFile(_filepath); 
+                    await _taskManager.SaveTasksToFile(_filepath); 
                     RefreshTaskList(); 
                 }
 
