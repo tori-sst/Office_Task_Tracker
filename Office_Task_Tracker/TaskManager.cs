@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
@@ -31,7 +32,7 @@ namespace Office_Task_Tracker
         public IReadOnlyList<TaskKeep> AllTasks => _allTasks;
 
         //we need this 'cause our program has to work with the task we saved earlier 
-        public async void LoadTasksFromFile(string filePath)
+        public async Task LoadTasksFromFile(string filePath)
         {
             if (!File.Exists(filePath)) return;
 
@@ -87,6 +88,10 @@ namespace Office_Task_Tracker
                 await Shell.Current.DisplayAlert("Ошибка доступа", $"{ex.Message}", "Okay");
             }
 
+        }
+        public void DeleteTask(TaskKeep task)
+        {
+            _allTasks.Remove(task);
         }
 
         public void ToggleTaskStatus(int id)

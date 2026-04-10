@@ -7,26 +7,38 @@ namespace Office_Task_Tracker
 { 
     public partial class MainPage : ContentPage
     {
-        private string _filepath = Path.Combine("tasks.json");
+        private readonly string _filepath = Path.Combine(FileSystem.AppDataDirectory, "tasks.json");
         private TaskManager _taskManager = new TaskManager();
         public MainPage()
         {
             InitializeComponent();
 
-            _taskManager.LoadTasksFromFile(_filepath);
-            ResultLabel.Text = $"Loaded tasks: {_taskManager.AllTasks.Count}";
 
-            RefreshTaskList();
-
-            TaskTitleEntry.TextChanged += ClearResultLabel;
-            TaskStatusEntry.TextChanged += ClearResultLabel;
-            EmployeeNameEntry.TextChanged += ClearResultLabel;
+            TaskTitleEntry.Focused += ClearInputsOnFocus;
+            TaskStatusEntry.Focused += ClearInputsOnFocus;
+            EmployeeNameEntry.Focused += ClearInputsOnFocus;
         }
-      
-        private void ClearResultLabel(object? sender, TextChangedEventArgs e)
+
+        protected override async void OnAppearing()
         {
-            ResultLabel.Text = string.Empty;
+            base.OnAppearing();
+            await _taskManager.LoadTasksFromFile(_filepath);
+            ResultLabel.Text = $"Loaded tasks: {_taskManager.AllTasks.Count}";
+            RefreshTaskList();
         }
+
+
+        private void ClearInputsOnFocus(object? sender, FocusEventArgs e)
+        {
+            
+            ResultLabel.Text = string.Empty;
+
+            if (sender is Entry entry)
+            {
+                entry.Text = string.Empty;
+            }
+        }
+
 
         private async void OnAddTaskButtonClicked(object? sender, EventArgs e)
         {
@@ -109,6 +121,20 @@ namespace Office_Task_Tracker
             }
         }
 
-
+        private async void OnDeleteTaskClicked(object sender, EventArgs e)
+        {
+            if (sender is Button button && button.BindingContext is TaskKeep task)
+            {
+                bool answer = await DisplayAlert("Delete",
+                    $"Are you sure you want delete '{task.Title}'",
+                    "Yes", "No");
+                if (answer)
+                {
+                    _taskManager.DeleteTask(task);
+                    await _taskManager.SaveTasksToFile(_filepath);
+                    RefreshTaskList(); 
+                }
+            }
+        }
     }
 }
